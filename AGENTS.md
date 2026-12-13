@@ -1,24 +1,23 @@
 # AGENTS.md
 
-Personal site (warrencodes.com), built with Astro 7 + React 19. It's a small repo with no tests, linter, formatter, or CI.
+Personal site (warrencodes.com): a single static page built with Astro 7. It ships no client JavaScript. `astro` is the only dependency. No tests, linter, formatter, or CI.
 
 ## Commands
 - Package manager is **Yarn 4** (`yarn.lock`). Don't use npm or add a `package-lock.json`.
-- `.yarnrc.yml` sets `nodeLinker: node-modules`. Keep it: Yarn's default Plug'n'Play mode breaks the Astro React integration (it can't find `vite`).
-- `yarn dev`: dev server. When `AGENT=1` is set (as in agent shells), Astro 7 runs it in the background and the command returns right away. Use `yarn astro dev logs` to see output (SSR errors appear only there) and `yarn astro dev stop` to stop it. If startup fails, the background mode hides the error; run `env -u AGENT yarn dev` to see it.
-- `yarn build`: the only check available, so run it to verify changes. It writes `dist/` and `.vercel/` (both gitignored). The build doesn't render the home page's React component, so for changes that affect what renders, load the page in the dev server and check `astro dev logs`.
-- Node 26 (`.nvmrc`, also set on Vercel). Astro 7 needs Node >= 22. Node and `yarn` come from nvm, so a non-interactive shell may not find them; if `yarn` is missing, add `~/.nvm/versions/node/v26.*/bin` to `PATH`.
+- `.yarnrc.yml` sets `nodeLinker: node-modules`. Keep it: Yarn's default Plug'n'Play mode breaks Vite.
+- `yarn dev`: dev server. When `AGENT=1` is set (as in agent shells), Astro 7 runs it in the background and the command returns right away. Use `yarn astro dev logs` to see output and `yarn astro dev stop` to stop it. If startup fails, the background mode hides the error; run `env -u AGENT yarn dev` to see it.
+- `yarn build`: the only check available. It writes `dist/` (gitignored). Inspect `dist/index.html` to verify output.
+- Node 26 (`.nvmrc`, also set on Vercel). Node and `yarn` come from nvm, so a non-interactive shell may not find them; if `yarn` is missing, add `~/.nvm/versions/node/v26.*/bin` to `PATH`.
 
 ## Deploy
-- The site deploys to **Vercel**: `astro.config.mjs` uses `output: 'server'` with the `@astrojs/vercel` adapter (serverless; the old `/edge` entry no longer exists).
-- `netlify.toml` and the `@astrojs/netlify` dependency are left over from an earlier Netlify setup. Ignore them unless asked to remove them.
-- The latest Astro and adapter releases depend on packages with known moderate/high vulnerabilities, and no newer versions fix them yet. Don't downgrade packages to clear these warnings.
+- Vercel serves `dist/` as a static site; there is no adapter and no server rendering. Keep it that way unless asked: performance is the priority.
+- The canonical domain is `https://warrencodes.com` (non-www, `site` in `astro.config.mjs`). Domain redirects belong in Vercel's domain settings (www should redirect to non-www); don't add them in the repo.
 
-## Layout
-- The home page (`src/pages/index.astro`) is an interactive terminal built from `src/components/Term.tsx` with `react-terminal-ui`, mounted with `client:load`. You add commands by editing the `switch` in `onInput`, and you must also add them to the `help` output. The import in `index.astro` says `Term.jsx` but the file is `.tsx`, and that resolves fine.
-- `react-terminal-ui` only works during SSR because of `vite.ssr.noExternal` in `astro.config.mjs`. Without it, the default import resolves to an object and the home page fails to render.
-- Blog content uses the Astro content layer: the schema and `glob` loader are in `src/content.config.ts` (not `src/content/config.ts`). Use `post.id` (not `slug`) and `render(post)` from `astro:content`. `src/pages/blog/[...slug].astro` needs `export const prerender = true` because the site runs in server mode.
-- `src/content/blog/` holds the Astro starter template's placeholder posts. The header doesn't link to `/blog`.
-- The header icons are inline Radix SVGs in `src/components/Header.astro`. Don't add `@astropub/icons` back; it no longer works.
-- Static assets go in `public/`. The root `favicon/` directory is not served.
-- `archive/` holds the old Gatsby blog, which is separate and not part of the build. Don't modify it or install dependencies there unless asked.
+## Content
+- Everything is in `src/pages/index.astro`: name, tagline, links, meta tags, and the schema.org `Person` JSON-LD. Styles are a small inline `<style is:global>`. Don't add client-side scripts, web fonts, or images without a reason.
+- The page is styled as terminal output. Prompt lines, the ASCII banner, and the fake `hdx` trace waterfall are decorative and marked `aria-hidden`; the name (`<h1>`), tagline, and links must stay real text. Regenerate the banner with `npx -p figlet figlet -f Standard <TEXT>` rather than editing it by hand.
+- The trace is built from the `spans` array (one bar cell = one hour, 07:00–23:00, 16 cells). Both `.art` blocks scale their font to fit 42 characters on narrow screens, so keep every line within 42 characters or update the `25.5` divisor in `.art`. Below 360px the `warren@warrencodes:` part of the prompt is hidden so command lines don't wrap. Check changes with screenshots at 375px and 320px.
+- The site is meant to be readable by agents: all content must be in the HTML itself, not rendered by JavaScript.
+- `public/llms.txt` repeats the page as Markdown and must be updated whenever the page content changes. `public/robots.txt` allows all crawlers.
+- `/about` redirects to `/` through `redirects` in `astro.config.mjs`.
+- `archive/` holds the old Gatsby blog, which is separate and not part of the build. The root `favicon/` directory is unused; only `public/` is served. Don't modify either unless asked.
