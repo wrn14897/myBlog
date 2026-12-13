@@ -3,14 +3,16 @@
 Personal site (warrencodes.com), built with Astro 7 + React 19. It's a small repo with no tests, linter, formatter, or CI.
 
 ## Commands
-- `npm run dev`: dev server. In Astro 7 it runs in the background and the command returns right away. Use `npx astro dev logs` to see output (SSR errors appear only there) and `npx astro dev stop` to stop it.
-- `npm run build`: the only check available, so run it to verify changes. It writes `dist/` and `.vercel/`, and `.vercel/` is not gitignored. Delete it afterwards and don't commit it. The build doesn't render the home page's React component, so for changes that affect what renders, load the page in the dev server and check `astro dev logs`.
-- Node: Astro 7 needs Node >= 22 (`.nvmrc`). Use npm, since `package-lock.json` is the lockfile.
+- Package manager is **Yarn 4** (`yarn.lock`). Don't use npm or add a `package-lock.json`.
+- `.yarnrc.yml` sets `nodeLinker: node-modules`. Keep it: Yarn's default Plug'n'Play mode breaks the Astro React integration (it can't find `vite`).
+- `yarn dev`: dev server. When `AGENT=1` is set (as in agent shells), Astro 7 runs it in the background and the command returns right away. Use `yarn astro dev logs` to see output (SSR errors appear only there) and `yarn astro dev stop` to stop it. If startup fails, the background mode hides the error; run `env -u AGENT yarn dev` to see it.
+- `yarn build`: the only check available, so run it to verify changes. It writes `dist/` and `.vercel/`, and `.vercel/` is not gitignored. Delete it afterwards and don't commit it. The build doesn't render the home page's React component, so for changes that affect what renders, load the page in the dev server and check `astro dev logs`.
+- Node 26 (`.nvmrc`, also set on Vercel). Astro 7 needs Node >= 22. Node and `yarn` come from nvm, so a non-interactive shell may not find them; if `yarn` is missing, add `~/.nvm/versions/node/v26.*/bin` to `PATH`.
 
 ## Deploy
 - The site deploys to **Vercel**: `astro.config.mjs` uses `output: 'server'` with the `@astrojs/vercel` adapter (serverless; the old `/edge` entry no longer exists).
 - `netlify.toml` and the `@astrojs/netlify` dependency are left over from an earlier Netlify setup. Ignore them unless asked to remove them.
-- `npm audit` shows moderate/high findings inside the latest Astro and adapter dependencies. Its suggested `--force` fix downgrades packages, so don't run it.
+- The latest Astro and adapter releases depend on packages with known moderate/high vulnerabilities, and no newer versions fix them yet. Don't downgrade packages to clear these warnings.
 
 ## Layout
 - The home page (`src/pages/index.astro`) is an interactive terminal built from `src/components/Term.tsx` with `react-terminal-ui`, mounted with `client:load`. You add commands by editing the `switch` in `onInput`, and you must also add them to the `help` output. The import in `index.astro` says `Term.jsx` but the file is `.tsx`, and that resolves fine.
