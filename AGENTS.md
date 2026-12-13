@@ -6,7 +6,7 @@ Personal site (warrencodes.com), built with Astro 7 + React 19. It's a small rep
 - Package manager is **Yarn 4** (`yarn.lock`). Don't use npm or add a `package-lock.json`.
 - `.yarnrc.yml` sets `nodeLinker: node-modules`. Keep it: Yarn's default Plug'n'Play mode breaks the Astro React integration (it can't find `vite`).
 - `yarn dev`: dev server. When `AGENT=1` is set (as in agent shells), Astro 7 runs it in the background and the command returns right away. Use `yarn astro dev logs` to see output (SSR errors appear only there) and `yarn astro dev stop` to stop it. If startup fails, the background mode hides the error; run `env -u AGENT yarn dev` to see it.
-- `yarn build`: the only check available, so run it to verify changes. It writes `dist/` and `.vercel/`, and `.vercel/` is not gitignored. Delete it afterwards and don't commit it. The build doesn't render the home page's React component, so for changes that affect what renders, load the page in the dev server and check `astro dev logs`.
+- `yarn build`: the only check available, so run it to verify changes. It writes `dist/` and `.vercel/` (both gitignored). The build doesn't render the home page's React component, so for changes that affect what renders, load the page in the dev server and check `astro dev logs`.
 - Node 26 (`.nvmrc`, also set on Vercel). Astro 7 needs Node >= 22. Node and `yarn` come from nvm, so a non-interactive shell may not find them; if `yarn` is missing, add `~/.nvm/versions/node/v26.*/bin` to `PATH`.
 
 ## Deploy
