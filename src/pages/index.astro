@@ -1,190 +1,55 @@
 ---
-const name = 'Warren Lee';
-const tagline = '👨‍💻 @ HyperDX (ClickStack)';
-const description = `${name}: engineer at HyperDX (ClickStack).`;
-const email = 'warren@hyperdx.io';
-const links = [
-  { label: 'github', href: 'https://github.com/wrn14897' },
-  { label: 'linkedin', href: 'https://www.linkedin.com/in/warren-jonhow-lee-7b91b3187/' },
-  { label: 'email', href: `mailto:${email}` },
-];
-// figlet -f Standard WARREN
-const banner = String.raw`
-__        ___    ____  ____  _____ _   _
-\ \      / / \  |  _ \|  _ \| ____| \ | |
- \ \ /\ / / _ \ | |_) | |_) |  _| |  \| |
-  \ V  V / ___ \|  _ <|  _ <| |___| |\  |
-   \_/\_/_/   \_\_| \_\_| \_\_____|_| \_|`.slice(1);
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { categoryPath, getPosts } from '../lib/content';
+import { description, links, name, personJsonLd } from '../site';
 
-// Fake `hdx` trace of a day: each bar cell is one hour, 07:00–23:00.
-const spans = [
-  { name: 'warren.day', start: 0, hours: 16, dur: '16h' },
-  { name: '├─ workout', start: 0, hours: 1, dur: '1h' },
-  { name: '├─ coffee.brew', start: 1, hours: 1, dur: '5m' },
-  { name: '├─ work.session', start: 2, hours: 8, dur: '8h' },
-  { name: '│  ├─ plan', start: 2, hours: 2, dur: '2h' },
-  { name: '│  ├─ agent.vibe_code', start: 4, hours: 4, dur: '4h' },
-  { name: '│  ├─ pr.review', start: 8, hours: 2, dur: '2h' },
-  { name: '│  └─ context.switch', start: 2, hours: 8, dur: '×42', faint: true },
-  { name: '├─ kids.time', start: 11, hours: 3, dur: '3h' },
-  { name: '└─ cat.feed', start: 15, hours: 1, dur: '10m' },
-].map((s) => ({
-  ...s,
-  name: s.name.padEnd(22),
-  pad: ' '.repeat(s.start),
-  bar: (s.faint ? '░' : '█').repeat(s.hours),
-  rest: ' '.repeat(16 - s.start - s.hours),
-  dur: s.dur.padStart(4),
-}));
-
+const posts = await getPosts();
+const counts = new Map<string, number>();
+for (const post of posts) {
+  counts.set(post.data.category, (counts.get(post.data.category) ?? 0) + 1);
+}
+const topics = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 const canonical = new URL('/', Astro.site).href;
-const person = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name,
-  url: canonical,
-  email: `mailto:${email}`,
-  worksFor: { '@type': 'Organization', name: 'HyperDX (ClickStack)', url: 'https://hyperdx.io' },
-  sameAs: links.filter((l) => l.href.startsWith('https://')).map((l) => l.href),
-};
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>{name}</title>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    <link rel="icon" href="/favicon.ico" />
-    <link rel="alternate" type="text/markdown" href="/llms.txt" title="llms.txt" />
-    <meta property="og:type" content="profile" />
-    <meta property="og:url" content={canonical} />
-    <meta property="og:title" content={name} />
-    <meta property="og:description" content={description} />
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
-    <style is:global>
-      :root {
-        color-scheme: dark;
+<Base title={name} description={description} path="/" ogType="profile" jsonLd={personJsonLd(canonical)}>
+  <h1>{name}</h1>
+  <p class="lede">
+    Software engineer at <a href="https://clickhouse.com">ClickHouse</a>, on the ClickStack /
+    <a href="https://hyperdx.io">HyperDX</a> observability team.
+  </p>
+  <ul class="contact-links">
+    {
+      links.map((link) => (
+        <li>
+          {link.href.startsWith('https://') ? (
+            <a href={link.href} target="_blank" rel="noopener noreferrer">
+              {link.label}
+            </a>
+          ) : (
+            <a href={link.href}>{link.label}</a>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+
+  <section id="writing" aria-labelledby="writing-label">
+    <h2 id="writing-label" class="section-label">Writing</h2>
+    <p class="section-intro">
+      Posts from 2018–2020: security notes, CTF write-ups, algorithms, and side projects.
+    </p>
+    <nav class="topics" aria-label="Topics">
+      {
+        topics.map(([category, count]) => (
+          <a href={categoryPath(category)} aria-label={`${category}, ${count} ${count === 1 ? 'post' : 'posts'}`}>
+            {category} <span aria-hidden="true">{count}</span>
+          </a>
+        ))
       }
-      body {
-        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-        font-size: 1rem;
-        line-height: 1.5;
-        max-width: 80ch;
-        margin: 0 auto;
-        padding: 3rem 1.25rem;
-        background: #1f1f28;
-        color: #dcd7ba;
-      }
-      p,
-      pre,
-      ul {
-        margin: 0;
-      }
-      .cmd {
-        margin-top: 1.5rem;
-      }
-      .cmd:first-child {
-        margin-top: 0;
-      }
-      .prompt {
-        color: #98bb6c;
-      }
-      .art {
-        font: inherit;
-        font-size: min(1rem, calc((100vw - 2.5rem) / 25.5));
-        line-height: 1.2;
-      }
-      .banner {
-        margin: 1rem 0;
-        color: #7e9cd8;
-      }
-      .trace {
-        margin-top: 0.25rem;
-      }
-      .bar {
-        color: #7e9cd8;
-      }
-      .faint {
-        color: #54546d;
-      }
-      .dim {
-        color: #727169;
-      }
-      h1 {
-        margin: 0;
-        font-size: 1em;
-        color: #7e9cd8;
-      }
-      a {
-        color: #98bb6c;
-      }
-      ul {
-        display: flex;
-        gap: 2ch;
-        padding: 0;
-        list-style: none;
-      }
-      .cursor {
-        display: inline-block;
-        width: 1ch;
-        height: 1.2em;
-        vertical-align: text-bottom;
-        background: #dcd7ba;
-        animation: blink 1s steps(1) infinite;
-      }
-      @keyframes blink {
-        50% {
-          opacity: 0;
-        }
-      }
-      @media (max-width: 400px) {
-        body {
-          font-size: 0.875rem;
-          padding: 2rem 1rem;
-        }
-      }
-      @media (max-width: 360px) {
-        .host {
-          display: none;
-        }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .cursor {
-          animation: none;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <main>
-      <p class="cmd" aria-hidden="true"><span class="prompt"><span class="host">warren@warrencodes:</span>~$</span> whoami</p>
-      <pre class="art banner" aria-hidden="true">{banner}</pre>
-      <h1>{name}</h1>
-      <p>{tagline}</p>
-      <p class="cmd" aria-hidden="true"><span class="prompt"><span class="host">warren@warrencodes:</span>~$</span> hdx tui -s Traces</p>
-      <pre class="art trace" aria-hidden="true"><span class="dim">trace_id=4bf92f35 service=warren spans={spans.length}</span>
-<span class="dim">{'SPAN'.padEnd(22)}07:00      23:00 DUR</span>
-{spans.map((s) => <>{s.name}{s.pad}<span class:list={['bar', { faint: s.faint }]}>{s.bar}</span>{s.rest}<span class="dim">{s.dur}</span>{'\n'}</>)}</pre>
-      <p class="cmd" aria-hidden="true"><span class="prompt"><span class="host">warren@warrencodes:</span>~$</span> ls links/</p>
-      <nav aria-label="Contact">
-        <ul>
-          {
-            links.map((l) => (
-              <li>
-                {l.href.startsWith('https://') ? (
-                  <a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>
-                ) : (
-                  <a href={l.href}>{l.label}</a>
-                )}
-              </li>
-            ))
-          }
-        </ul>
-      </nav>
-      <p class="cmd" aria-hidden="true"><span class="prompt"><span class="host">warren@warrencodes:</span>~$</span> <span class="cursor"></span></p>
-    </main>
-  </body>
-</html>
+      <a href="/categories/">All topics</a>
+    </nav>
+    <PostList posts={posts} />
+  </section>
+</Base>

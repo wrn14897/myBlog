@@ -1,0 +1,75 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { categoryPath, formatDate, getPosts, isoDate, readingMinutes } from '../lib/content';
+import { name } from '../site';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const posts = await getPosts();
+const index = posts.findIndex((item) => item.id === post.id);
+const newer = index > 0 ? posts[index - 1] : undefined;
+const older = index >= 0 && index < posts.length - 1 ? posts[index + 1] : undefined;
+const path = `/${post.id}/`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: isoDate(post.data.date),
+  author: {
+    '@type': 'Person',
+    name,
+    url: new URL('/', Astro.site).href,
+  },
+  mainEntityOfPage: new URL(path, Astro.site).href,
+};
+---
+
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  path={path}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <article>
+    <p class="back"><a href="/#writing">All writing</a></p>
+    <p class="kicker"><a href={categoryPath(post.data.category)}>{post.data.category}</a></p>
+    <h1>{post.data.title}</h1>
+    <p class="byline">
+      <time datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time>
+      <span aria-hidden="true">·</span>
+      <span>{readingMinutes(post.body)} min read</span>
+    </p>
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+  <nav class="pager" aria-label="More writing">
+    {
+      older && (
+        <a href={`/${older.id}/`}>
+          <span>Older</span>
+          <strong>{older.data.title}</strong>
+        </a>
+      )
+    }
+    {
+      newer && (
+        <a class="next" href={`/${newer.id}/`}>
+          <span>Newer</span>
+          <strong>{newer.data.title}</strong>
+        </a>
+      )
+    }
+  </nav>
+</Base>

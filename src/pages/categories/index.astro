@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import { categoryPath, getPosts } from '../../lib/content';
+import { name } from '../../site';
+
+const posts = await getPosts();
+const counts = new Map<string, number>();
+for (const post of posts) {
+  counts.set(post.data.category, (counts.get(post.data.category) ?? 0) + 1);
+}
+const topics = [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+const description = `Topics on ${name}'s blog.`;
+---
+
+<Base title="Topics" description={description} path="/categories/">
+  <p class="back"><a href="/#writing">All writing</a></p>
+  <h1>Topics</h1>
+  <ul class="post-list">
+    {
+      topics.map(([category, count]) => (
+        <li class="post">
+          <span class="when">{count}</span>
+          <div>
+            <h2>
+              <a href={categoryPath(category)}>{category}</a>
+            </h2>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</Base>

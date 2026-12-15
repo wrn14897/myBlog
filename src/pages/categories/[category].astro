@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { categorySlug, getPosts } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  const groups = new Map<string, { label: string; posts: typeof posts }>();
+  for (const post of posts) {
+    const slug = categorySlug(post.data.category);
+    const group = groups.get(slug) ?? { label: post.data.category, posts: [] };
+    group.posts.push(post);
+    groups.set(slug, group);
+  }
+  return [...groups.entries()].map(([category, group]) => ({
+    params: { category },
+    props: group,
+  }));
+}
+
+const { label, posts } = Astro.props;
+const path = `/categories/${encodeURIComponent(categorySlug(label))}/`;
+const description = `${posts.length} ${posts.length === 1 ? 'post' : 'posts'} filed under ${label}.`;
+---
+
+<Base title={label} description={description} path={path}>
+  <p class="back"><a href="/categories/">All topics</a></p>
+  <h1>{label}</h1>
+  <p class="section-intro">{description}</p>
+  <PostList posts={posts} />
+</Base>

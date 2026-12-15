@@ -1,0 +1,31 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  if (import.meta.env.PROD) return [];
+  const drafts = await getCollection('drafts');
+  return drafts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+if (!post || import.meta.env.PROD) {
+  return Astro.redirect('/');
+}
+const { Content } = await render(post);
+---
+
+<Base title={post.data.title} description={post.data.description} path={`/drafts/${post.id}/`} noindex>
+  <aside class="draft-banner">
+    <p><strong>Unpublished draft.</strong> This outline is not part of the production site.</p>
+    <p>Finish it, then move the file to <code>src/content/blog</code> and set <code>draft: false</code>.</p>
+  </aside>
+  <p class="kicker">{post.data.category}</p>
+  <h1>{post.data.title}</h1>
+  <div class="prose">
+    <Content />
+  </div>
+</Base>

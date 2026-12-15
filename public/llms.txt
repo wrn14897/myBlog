@@ -1,10 +1,39 @@
 # Warren Lee
 
-> Engineer at HyperDX (ClickStack).
+> Warren Lee (Hyper), software engineer at ClickHouse on the ClickStack / HyperDX observability team.
 
 ## Links
 
 - [Website](https://warrencodes.com/)
+- [About](https://warrencodes.com/about/)
 - [GitHub](https://github.com/wrn14897)
 - [LinkedIn](https://www.linkedin.com/in/warren-jonhow-lee-7b91b3187/)
 - [Email](mailto:warren@hyperdx.io)
+- [ClickHouse](https://clickhouse.com)
+- [HyperDX](https://hyperdx.io)
+
+## About
+
+Warren Lee (Hyper) is a software engineer at ClickHouse on the ClickStack / HyperDX observability team.
+
+The posts on this site were written between 2018 and 2020. They are notes on security, algorithms, containers, and side projects. The PttBrain posts are about a project he was building then.
+
+An earlier version of the homepage said he had built Chartmetric and PttBrain, and that he was working at Parabola.
+
+## Writing
+
+- [Decorator vs. Proxy](https://warrencodes.com/decorator-vs-proxy/) (2020-06-02) — A comparison of the decorator and proxy patterns, with Go examples.
+- [Build a Subdomain Guesser Using Go](https://warrencodes.com/build-a-subdomain-guesser-using-go/) (2020-03-30) — A Go program that looks up possible subdomains in DNS.
+- [Transfer Domain From GoDaddy to AWS Route53](https://warrencodes.com/transfer-domain-from-go-daddy-to-aws-route-53/) (2020-02-29) — Moving pttbrain.com from GoDaddy to Route 53, including a restore after a bad delete.
+- [Scrape & Build Category Relation Tree](https://warrencodes.com/scrape-build-category-relation-tree/) (2019-12-25) — Walking PTT's board category tree and storing the links between boards.
+- [Fun with Container](https://warrencodes.com/fun-with-container/) (2019-09-29) — Notes on container images and virtual machines, with two Docker examples.
+- [Postbook](https://warrencodes.com/postbook/) (2019-05-27) — Write-up of the Postbook CTF challenges.
+- [0 - 1 Knapsack Problem](https://warrencodes.com/0-1-knapsack-problem/) (2019-05-13) — A recursive solution and a dynamic-programming solution to the 0-1 knapsack problem.
+- [Cody's First Blog](https://warrencodes.com/codys-first-blog/) (2019-05-12) — Write-up of the Cody's First Blog CTF challenges.
+- [Micro-CMS v2](https://warrencodes.com/micro-cms-v-2/) (2019-04-20) — Write-up of the Micro-CMS v2 CTF challenges.
+- [Web Scraping](https://warrencodes.com/web-scraping/) (2019-03-11) — Notes on scraping static HTML, server-rendered pages, and internal APIs.
+- [Introduce PttBrain](https://warrencodes.com/introduce-ptt-brain/) (2019-02-17) — What PTT is, and an introduction to the PttBrain project.
+- [Network Scan](https://warrencodes.com/network-scan/) (2019-01-13) — Notes on passive and active network scans, with an hping example.
+- [Buffer Overflows](https://warrencodes.com/buffer-overflows/) (2018-12-31) — Notes on stack smashing, NOP slides, and heap spraying.
+- [Ciphers](https://warrencodes.com/ciphers/) (2018-12-30) — Notes on one-time pads, stream ciphers, and block cipher modes.
+- [Phishing](https://warrencodes.com/phishing/) (2018-12-28) — Notes on a phishing email and the redirect chain behind it.

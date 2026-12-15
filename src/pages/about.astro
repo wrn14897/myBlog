@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import { description, email, links, personJsonLd } from '../site';
+
+const canonical = new URL('/about/', Astro.site).href;
+---
+
+<Base title="About" description={description} path="/about/" ogType="profile" jsonLd={personJsonLd(canonical)}>
+  <h1>About</h1>
+  <div class="prose">
+    <p>
+      I'm Warren Lee (Hyper), a software engineer at <a href="https://clickhouse.com">ClickHouse</a> on the
+      ClickStack / <a href="https://hyperdx.io">HyperDX</a> observability team.
+    </p>
+    <p>
+      The posts on this site were written between 2018 and 2020. They are notes on security, algorithms,
+      containers, and side projects. The PttBrain posts are about a project I was building then.
+    </p>
+    <p>
+      An earlier version of the homepage said I had built <a href="https://chartmetric.com">Chartmetric</a> and
+      PttBrain, and that I was working at <a href="https://www.parabola.io">Parabola</a>.
+    </p>
+    <h2>Contact</h2>
+    <ul>
+      {
+        links.map((link) => (
+          <li>
+            {link.href.startsWith('mailto:') ? (
+              <a href={link.href}>{email}</a>
+            ) : (
+              <a href={link.href} target="_blank" rel="noopener noreferrer">
+                {link.label}
+              </a>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>

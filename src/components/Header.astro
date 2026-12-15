@@ -1,0 +1,15 @@
+---
+const path = Astro.url.pathname;
+const current = (href: string) => (path === href ? 'page' : undefined);
+---
+
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="/">Warren Lee</a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/" aria-current={current('/')}>Home</a>
+      <a href="/#writing">Writing</a>
+      <a href="/about/" aria-current={current('/about/')}>About</a>
+    </nav>
+  </div>
+</header>
