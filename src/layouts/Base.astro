@@ -15,7 +15,7 @@ interface Props {
 
 const { title, description, path = '/', ogType = 'website', jsonLd, noindex = false } = Astro.props;
 const canonical = new URL(path, Astro.site).href;
-const documentTitle = path === '/' ? name : `${title} · ${name}`;
+const documentTitle = title === name ? name : `${title} · ${name}`;
 ---
 
 <!doctype html>
